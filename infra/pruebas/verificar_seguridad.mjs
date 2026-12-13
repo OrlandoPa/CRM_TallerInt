@@ -134,7 +134,8 @@ const hallados = Object.entries(patrones).filter(([, re]) => re.test(bundle)).ma
 anotar('FE-03 / RF-SEG-04', `Secretos en el bundle (${js.size} archivo(s) JS)`, js.size > 0 && hallados.length === 0, hallados.length ? `encontrado: ${hallados.join(', ')}` : 'ninguno de los patrones buscados');
 
 // 7. CI y dependencias
-const ci = await http(`https://api.github.com/repos/${REPO}/actions/runs?per_page=1&branch=main`);
+// Solo el CI de los push: las ejecuciones de Dependabot también corren sobre main y no son el CI del despliegue.
+const ci = await http(`https://api.github.com/repos/${REPO}/actions/runs?per_page=1&branch=main&event=push`);
 try {
   const r = JSON.parse(ci.texto).workflow_runs[0];
   anotar('IM-02', 'Último CI de main', r.conclusion === 'success', `${r.head_sha.slice(0, 7)} ${r.status} ${r.conclusion} (${r.created_at})`);
